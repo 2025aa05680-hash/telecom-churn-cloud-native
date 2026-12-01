@@ -1,0 +1,9 @@
+.venv
+.git
+__pycache__
+.pytest_cache
+*.pyc
+.env
+.streamlit/secrets.toml
+data/processed/*
+reports/pipeline_runs.jsonl

@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "Telecom Churn - Google Cloud APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Read-only API evidence for Cloud Run, Cloud Scheduler, Cloud Logging and Cloud Storage. Set the collection variables before use."
+  },
+  "variable": [
+    {"key": "projectId", "value": "telecom-churn-cloud-native"},
+    {"key": "region", "value": "asia-south1"},
+    {"key": "pipelineService", "value": "telco-churn-pipeline"},
+    {"key": "schedulerJob", "value": "telco-churn-pipeline-every-2-min"},
+    {"key": "bucketName", "value": "telco-churn-data-telecom-churn-cloud-native"},
+    {"key": "accessToken", "value": "<PASTE_SHORT_LIVED_GCLOUD_ACCESS_TOKEN>"}
+  ],
+  "item": [
+    {
+      "name": "1 - Cloud Run pipeline service details",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+        "url": "https://run.googleapis.com/v2/projects/{{projectId}}/locations/{{region}}/services/{{pipelineService}}"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Cloud Run service request returns HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Service resource name is present', function () { pm.expect(pm.response.json()).to.have.property('name'); });"]}}]
+    },
+    {
+      "name": "2 - Cloud Scheduler job details",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+        "url": "https://cloudscheduler.googleapis.com/v1/projects/{{projectId}}/locations/{{region}}/jobs/{{schedulerJob}}"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Cloud Scheduler job request returns HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Two-minute cron schedule is configured', function () { pm.expect(pm.response.json().schedule).to.eql('*/2 * * * *'); });"]}}]
+    },
+    {
+      "name": "3 - Cloud Logging recent pipeline entries",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"resourceNames\": [\"projects/{{projectId}}\"],\n  \"filter\": \"resource.type=\\\"cloud_run_revision\\\" AND resource.labels.service_name=\\\"{{pipelineService}}\\\"\",\n  \"orderBy\": \"timestamp desc\",\n  \"pageSize\": 30\n}"},
+        "url": "https://logging.googleapis.com/v2/entries:list"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Cloud Logging request returns HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Response contains entries array when logs exist', function () { const body = pm.response.json(); pm.expect(body.entries === undefined || Array.isArray(body.entries)).to.be.true; });"]}}]
+    },
+    {
+      "name": "4 - Cloud Storage bucket metadata",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+        "url": "https://storage.googleapis.com/storage/v1/b/{{bucketName}}?projection=full"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Cloud Storage bucket request returns HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Bucket region is Mumbai', function () { pm.expect(pm.response.json().location).to.eql('ASIA-SOUTH1'); });"]}}]
+    }
+  ]
+}

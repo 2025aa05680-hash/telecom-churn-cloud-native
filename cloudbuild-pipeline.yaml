@@ -1,0 +1,9 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "Dockerfile.pipeline", "-t", "${_IMAGE}", "."]
+images:
+  - "${_IMAGE}"
+substitutions:
+  _IMAGE: "asia-south1-docker.pkg.dev/telecom-churn-cloud-native/telco-churn/pipeline:latest"
+options:
+  logging: CLOUD_LOGGING_ONLY
