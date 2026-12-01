@@ -52,7 +52,10 @@ def upload_pipeline_artifacts(project_root: Path, run_id: str) -> dict:
         files.append(raw_path)
     processed_dir = project_root / "data" / "processed"
     reports_dir = project_root / "reports"
-    files.extend(path for path in processed_dir.glob("*") if path.is_file())
+    files.extend(
+        path for path in processed_dir.glob("*")
+        if path.is_file() and path.name != "run_manifest.json"
+    )
     files.extend(path for path in (reports_dir / "eda").glob("*.html") if path.is_file())
     log_file = reports_dir / "pipeline_runs.jsonl"
     if log_file.exists():

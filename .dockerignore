@@ -1,9 +1,12 @@
-.venv
-.git
-__pycache__
-.pytest_cache
+.venv/
+.git/
+__pycache__/
+.pytest_cache/
 *.pyc
 .env
 .streamlit/secrets.toml
+.DS_Store
+data/raw/*.csv
 data/processed/*
 reports/pipeline_runs.jsonl
+reports/eda/*.html
